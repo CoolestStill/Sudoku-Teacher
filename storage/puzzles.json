@@ -1,0 +1,519 @@
+{
+  "beginner": [
+    {
+      "puzzle": "094736200301058600000109700030004902560000074408500030002405000003980501005613420",
+      "solution": "894736215371258649256149783137864952569321874428597136612475398743982561985613427",
+      "difficulty": "beginner",
+      "max_tier": 1,
+      "techniques_used": {
+        "naked_single": 20,
+        "full_house": 21
+      },
+      "steps_count": 41,
+      "clues": 40
+    },
+    {
+      "puzzle": "360700051004602780817340000503204600000090000001503204000037829039408100170006045",
+      "solution": "362789451954612783817345962593274618426891537781563294645137829239458176178926345",
+      "difficulty": "beginner",
+      "max_tier": 1,
+      "techniques_used": {
+        "naked_single": 19,
+        "full_house": 21
+      },
+      "steps_count": 40,
+      "clues": 41
+    },
+    {
+      "puzzle": "020000060683000010457030028806219074005370601971560200300600000564901000700020056",
+      "solution": "129845367683792415457136928836219574245378691971564283312657849564981732798423156",
+      "difficulty": "beginner",
+      "max_tier": 1,
+      "techniques_used": {
+        "naked_single": 19,
+        "full_house": 21
+      },
+      "steps_count": 40,
+      "clues": 41
+    },
+    {
+      "puzzle": "502807640000005070081403000905100083304502906810009405000604830050900000068301507",
+      "solution": "532897641649215378781463259925146783374582916816739425197654832253978164468321597",
+      "difficulty": "beginner",
+      "max_tier": 1,
+      "techniques_used": {
+        "naked_single": 20,
+        "full_house": 21
+      },
+      "steps_count": 41,
+      "clues": 40
+    },
+    {
+      "puzzle": "087004502004052806020000903061403750000605000052908630403000060208530400506700320",
+      "solution": "687394512934152876125867943861423759349675281752918634473289165218536497596741328",
+      "difficulty": "beginner",
+      "max_tier": 1,
+      "techniques_used": {
+        "naked_single": 21,
+        "full_house": 20
+      },
+      "steps_count": 41,
+      "clues": 40
+    },
+    {
+      "puzzle": "400786000000040086698030745809100537000023019100075008040600903037490060000007254",
+      "solution": "415786392372549186698231745829164537754823619163975428241658973537492861986317254",
+      "difficulty": "beginner",
+      "max_tier": 1,
+      "techniques_used": {
+        "naked_single": 19,
+        "full_house": 21
+      },
+      "steps_count": 40,
+      "clues": 41
+    }
+  ],
+  "easy": [
+    {
+      "puzzle": "800002070020097000370008600000003050035000260090800000007900081000280090010400003",
+      "solution": "854162379126397845379548612781623954435719268692854137267935481543281796918476523",
+      "difficulty": "easy",
+      "max_tier": 1,
+      "techniques_used": {
+        "naked_single": 14,
+        "hidden_single": 19,
+        "full_house": 20
+      },
+      "steps_count": 53,
+      "clues": 28
+    },
+    {
+      "puzzle": "010000000420600000058900001601070043000801000530040107800002910000004058000000070",
+      "solution": "916483725427615839358927461681579243274831596539246187863752914792164358145398672",
+      "difficulty": "easy",
+      "max_tier": 1,
+      "techniques_used": {
+        "naked_single": 28,
+        "full_house": 21,
+        "hidden_single": 4
+      },
+      "steps_count": 53,
+      "clues": 28
+    },
+    {
+      "puzzle": "100500000005090073006048010000480001050000030400039000070860300630070400000002007",
+      "solution": "197523648845196273326748519763485921259617834418239756571864392632971485984352167",
+      "difficulty": "easy",
+      "max_tier": 1,
+      "techniques_used": {
+        "naked_single": 16,
+        "full_house": 21,
+        "hidden_single": 16
+      },
+      "steps_count": 53,
+      "clues": 28
+    },
+    {
+      "puzzle": "590002000108000000240100800300080500005000600001040003006007085000000706000300019",
+      "solution": "597832164168574932243196857324689571975213648681745293416927385839451726752368419",
+      "difficulty": "easy",
+      "max_tier": 1,
+      "techniques_used": {
+        "naked_single": 25,
+        "full_house": 21,
+        "hidden_single": 9
+      },
+      "steps_count": 55,
+      "clues": 26
+    },
+    {
+      "puzzle": "900000060000500094050380007209000000840000019000000805500043080610002000030000002",
+      "solution": "923471568187526394456389127279815436845637219361294875592743681618952743734168952",
+      "difficulty": "easy",
+      "max_tier": 1,
+      "techniques_used": {
+        "naked_single": 34,
+        "full_house": 21
+      },
+      "steps_count": 55,
+      "clues": 26
+    },
+    {
+      "puzzle": "008000970090000005070290060400300000003915200000008009080031020300000080056000100",
+      "solution": "638154972192786435574293861419372658863915247725468319987631524341529786256847193",
+      "difficulty": "easy",
+      "max_tier": 1,
+      "techniques_used": {
+        "naked_single": 23,
+        "hidden_single": 10,
+        "full_house": 21
+      },
+      "steps_count": 54,
+      "clues": 27
+    }
+  ],
+  "medium": [
+    {
+      "puzzle": "020000800007800140000100203070400000002605400000007020209006000068009500005000080",
+      "solution": "421793865537862149896154273973428651182635497654917328219586734768349512345271986",
+      "difficulty": "medium",
+      "max_tier": 2,
+      "techniques_used": {
+        "naked_single": 25,
+        "full_house": 21,
+        "hidden_single": 9,
+        "box_line_reduction": 2,
+        "naked_pair": 1
+      },
+      "steps_count": 58,
+      "clues": 26
+    },
+    {
+      "puzzle": "005007000000010809402300006000000000500004600004600003800043007000000058103020000",
+      "solution": "985267431376415829412389576628931745531874692794652183869543217247196358153728964",
+      "difficulty": "medium",
+      "max_tier": 2,
+      "techniques_used": {
+        "naked_single": 23,
+        "hidden_single": 14,
+        "pointing": 5,
+        "naked_pair": 1,
+        "full_house": 20
+      },
+      "steps_count": 63,
+      "clues": 24
+    },
+    {
+      "puzzle": "100050000040000002608401000000094078700806004480570000000105603300000040000020009",
+      "solution": "197258436543967812628431795216394578735816924489572361972145683351689247864723159",
+      "difficulty": "medium",
+      "max_tier": 2,
+      "techniques_used": {
+        "naked_single": 27,
+        "hidden_single": 6,
+        "pointing": 3,
+        "box_line_reduction": 3,
+        "hidden_pair": 2,
+        "full_house": 20
+      },
+      "steps_count": 61,
+      "clues": 28
+    },
+    {
+      "puzzle": "002050000900000204500090760000010008000625000040030000080047300000001400003000090",
+      "solution": "172456839968173254534298761356714928897625143241839576685947312729361485413582697",
+      "difficulty": "medium",
+      "max_tier": 2,
+      "techniques_used": {
+        "hidden_single": 15,
+        "naked_single": 22,
+        "full_house": 20,
+        "pointing": 1,
+        "hidden_pair": 1
+      },
+      "steps_count": 59,
+      "clues": 24
+    },
+    {
+      "puzzle": "073052000204000005650400001500007098700080100008006000000040720060000500000805004",
+      "solution": "173652849284791365659438271542317698736984152918526437895143726461279583327865914",
+      "difficulty": "medium",
+      "max_tier": 2,
+      "techniques_used": {
+        "naked_single": 19,
+        "hidden_single": 13,
+        "full_house": 21,
+        "pointing": 1,
+        "box_line_reduction": 1,
+        "naked_pair": 1
+      },
+      "steps_count": 56,
+      "clues": 28
+    },
+    {
+      "puzzle": "006503001180702000020904070019000200450007090002000704000400000090008500500100000",
+      "solution": "976583421184762935325914678719645283453827196862391754237456819691238547548179362",
+      "difficulty": "medium",
+      "max_tier": 2,
+      "techniques_used": {
+        "naked_single": 20,
+        "full_house": 20,
+        "hidden_single": 13,
+        "pointing": 3,
+        "box_line_reduction": 1,
+        "naked_triple": 1
+      },
+      "steps_count": 58,
+      "clues": 28
+    }
+  ],
+  "hard": [
+    {
+      "puzzle": "800604003600000790040000000000480009700200000580001076006100000310000008000030400",
+      "solution": "897654123625813794143972685261487359739265841584391276456128937312749568978536412",
+      "difficulty": "hard",
+      "max_tier": 3,
+      "techniques_used": {
+        "naked_single": 14,
+        "full_house": 21,
+        "hidden_single": 21,
+        "pointing": 1,
+        "naked_pair": 1,
+        "skyscraper": 1
+      },
+      "steps_count": 59,
+      "clues": 25
+    },
+    {
+      "puzzle": "065430007000000602007580040000000200000940008000008000000100009002003800590000100",
+      "solution": "165432987384719652927586341758361294231947568649258713876125439412693875593874126",
+      "difficulty": "hard",
+      "max_tier": 3,
+      "techniques_used": {
+        "naked_single": 29,
+        "full_house": 21,
+        "hidden_single": 7,
+        "hidden_pair": 1,
+        "skyscraper": 1
+      },
+      "steps_count": 59,
+      "clues": 24
+    },
+    {
+      "puzzle": "000000001000007080302100900700500840900020006045008007008001509060300000500000000",
+      "solution": "874952631691437285352186974716593842983724156245618397438271569169345728527869413",
+      "difficulty": "hard",
+      "max_tier": 3,
+      "techniques_used": {
+        "hidden_single": 13,
+        "naked_single": 22,
+        "pointing": 2,
+        "box_line_reduction": 1,
+        "naked_pair": 2,
+        "naked_triple": 1,
+        "x_wing": 3,
+        "full_house": 21,
+        "hidden_pair": 2,
+        "skyscraper": 1
+      },
+      "steps_count": 68,
+      "clues": 25
+    },
+    {
+      "puzzle": "100009067000010080000800900027060400906000503004090870001004000080070000360500008",
+      "solution": "148259367693417285275836914827365491916748523534192876751984632482673159369521748",
+      "difficulty": "hard",
+      "max_tier": 3,
+      "techniques_used": {
+        "naked_single": 26,
+        "full_house": 20,
+        "hidden_single": 7,
+        "pointing": 1,
+        "box_line_reduction": 1,
+        "skyscraper": 1
+      },
+      "steps_count": 56,
+      "clues": 28
+    },
+    {
+      "puzzle": "000008600070600041060040702000003000050004060806090030000000800003000007504007000",
+      "solution": "432178695978625341165349782249563178357814269816792534791456823623981457584237916",
+      "difficulty": "hard",
+      "max_tier": 3,
+      "techniques_used": {
+        "hidden_single": 28,
+        "pointing": 7,
+        "naked_single": 9,
+        "full_house": 20,
+        "skyscraper": 1
+      },
+      "steps_count": 65,
+      "clues": 24
+    },
+    {
+      "puzzle": "002490000000050060501300400006000007900800000800740050060030008000000070759000000",
+      "solution": "682491735347258169591376482426513897975862341813749256264937518138625974759184623",
+      "difficulty": "hard",
+      "max_tier": 3,
+      "techniques_used": {
+        "naked_single": 28,
+        "full_house": 20,
+        "hidden_single": 9,
+        "pointing": 4,
+        "naked_triple": 2,
+        "empty_rectangle": 2
+      },
+      "steps_count": 65,
+      "clues": 24
+    }
+  ],
+  "expert": [
+    {
+      "puzzle": "007080000004100600000056102000000436001000000000900000050072090060000005000004700",
+      "solution": "617289354524137689938456172895721436341865927276943518453672891769318245182594763",
+      "difficulty": "expert",
+      "max_tier": 4,
+      "techniques_used": {
+        "hidden_single": 28,
+        "naked_single": 11,
+        "full_house": 20,
+        "pointing": 3,
+        "x_wing": 1,
+        "xyz_wing": 1,
+        "w_wing": 1
+      },
+      "steps_count": 65,
+      "clues": 22
+    },
+    {
+      "puzzle": "009700004600300090200400007000650000000030005002900600304200070000000800050070030",
+      "solution": "139768254647325198285491367893652741461837925572914683314289576726543819958176432",
+      "difficulty": "expert",
+      "max_tier": 4,
+      "techniques_used": {
+        "hidden_single": 30,
+        "pointing": 3,
+        "x_wing": 1,
+        "xy_wing": 1,
+        "naked_single": 7,
+        "full_house": 20
+      },
+      "steps_count": 62,
+      "clues": 24
+    },
+    {
+      "puzzle": "620000083000580000000000006490300005003070901005200000861000030700004800002000000",
+      "solution": "624791583317586294958423176496318725283675941175249368861952437739164852542837619",
+      "difficulty": "expert",
+      "max_tier": 4,
+      "techniques_used": {
+        "naked_single": 23,
+        "full_house": 21,
+        "hidden_single": 12,
+        "pointing": 3,
+        "box_line_reduction": 2,
+        "hidden_pair": 1,
+        "naked_pair": 1,
+        "xy_wing": 1
+      },
+      "steps_count": 64,
+      "clues": 25
+    },
+    {
+      "puzzle": "030062090000009307000050041080005000300000004000700050120070000407900000090810070",
+      "solution": "734162895512489367869357241981645723375298614246731958128576439457923186693814572",
+      "difficulty": "expert",
+      "max_tier": 4,
+      "techniques_used": {
+        "naked_single": 24,
+        "hidden_single": 11,
+        "full_house": 20,
+        "pointing": 2,
+        "xy_wing": 1
+      },
+      "steps_count": 58,
+      "clues": 26
+    },
+    {
+      "puzzle": "069040030000200060025003090002400071000008040910000000000302000190000300007100600",
+      "solution": "869741532371259468425863197682435971753918246914627853546382719198576324237194685",
+      "difficulty": "expert",
+      "max_tier": 4,
+      "techniques_used": {
+        "hidden_single": 22,
+        "naked_single": 13,
+        "full_house": 20,
+        "pointing": 5,
+        "xy_wing": 1
+      },
+      "steps_count": 61,
+      "clues": 26
+    }
+  ],
+  "master": [
+    {
+      "puzzle": "004090500600001800000640000080000170160400005400008020000174230000000016000002000",
+      "solution": "314897562679251843258643791982536174167429385435718629596174238723985416841362957",
+      "difficulty": "master",
+      "max_tier": 5,
+      "techniques_used": {
+        "naked_single": 19,
+        "full_house": 21,
+        "hidden_single": 15,
+        "pointing": 5,
+        "naked_pair": 1,
+        "hidden_pair": 1,
+        "two_string_kite": 4,
+        "aic": 3,
+        "w_wing": 4,
+        "xy_wing": 1,
+        "empty_rectangle": 1,
+        "box_line_reduction": 1,
+        "x_wing": 1,
+        "xy_chain": 1
+      },
+      "steps_count": 78,
+      "clues": 26
+    },
+    {
+      "puzzle": "400018020000790000000400000300802070807040056000000000009085040020000009538000000",
+      "solution": "493518627285796314671423895346852971817349256952167438169285743724631589538974162",
+      "difficulty": "master",
+      "max_tier": 5,
+      "techniques_used": {
+        "hidden_single": 16,
+        "pointing": 5,
+        "naked_pair": 2,
+        "x_wing": 1,
+        "naked_single": 20,
+        "full_house": 20,
+        "empty_rectangle": 1,
+        "aic": 1,
+        "skyscraper": 1,
+        "xy_wing": 2,
+        "unique_rectangle": 2,
+        "xy_chain": 4,
+        "xyz_wing": 1
+      },
+      "steps_count": 76,
+      "clues": 25
+    },
+    {
+      "puzzle": "000090000901000600048000030000842300030000000500000010000080090650027000090601050",
+      "solution": "365498271921375648748216539179842365436159827582763914213584796654927183897631452",
+      "difficulty": "master",
+      "max_tier": 5,
+      "techniques_used": {
+        "naked_single": 20,
+        "hidden_single": 19,
+        "full_house": 18,
+        "pointing": 1,
+        "box_line_reduction": 1,
+        "xyz_wing": 2,
+        "unique_rectangle": 1,
+        "skyscraper": 1,
+        "xy_chain": 1
+      },
+      "steps_count": 64,
+      "clues": 24
+    },
+    {
+      "puzzle": "009070005027008000000301002200009350900000006083600009600907000000800140300010600",
+      "solution": "139472865427568931856391472261789354945123786783654219618947523592836147374215698",
+      "difficulty": "master",
+      "max_tier": 5,
+      "techniques_used": {
+        "hidden_single": 22,
+        "naked_single": 12,
+        "full_house": 19,
+        "pointing": 1,
+        "naked_pair": 1,
+        "skyscraper": 1,
+        "xy_chain": 1,
+        "xy_wing": 2
+      },
+      "steps_count": 59,
+      "clues": 28
+    }
+  ]
+}

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sudoku Mastery — Practice &amp; Technique Trainer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <div class="app-page">
+    <!-- SLIM TOP BAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="brand-title">Sudoku Mastery</span>
+        <nav class="mode-tabs" aria-label="Workspace Mode">
+          <button class="mode-tab active" data-mode="practice">Practice</button>
+          <button class="mode-tab" data-mode="lessons">Lessons</button>
+          <button class="mode-tab" data-mode="exercises">Exercises</button>
+        </nav>
+        <button id="btn-overview" class="topbar-btn">All Techniques (26)</button>
+      </div>
+
+      <div class="topbar-right">
+        <button id="btn-auto-notes" class="topbar-btn active" title="Auto-remove peer pencil marks">Auto Notes: ON</button>
+        <div class="search-wrap">
+          <input id="tech-search-input" type="text" placeholder="Jump to technique..." autocomplete="off" />
+          <div id="search-results-dropdown" class="search-dropdown hidden"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN FULL-PAGE WORKSPACE -->
+    <main class="workspace">
+      <!-- CURRICULUM & PROGRESS OVERLAY (only when All Techniques is open) -->
+      <section id="overview-panel" class="overview-panel hidden">
+        <div class="overview-header">
+          <div>
+            <h2>All 26 Sudoku Techniques &amp; Mastery</h2>
+            <p id="overview-stats-line">0 puzzles solved • 0/26 lessons read</p>
+          </div>
+          <button id="close-overview" class="btn-secondary">Back to Board</button>
+        </div>
+        <div id="overview-tiers" class="overview-tiers"></div>
+      </section>
+
+      <!-- TWO-COLUMN FOCUS VIEW -->
+      <section id="board-workspace" class="focus-layout">
+        <!-- LEFT: LARGE 9x9 BOARD -->
+        <div class="board-column">
+          <div class="board-frame">
+            <div id="sudoku-grid" class="sudoku-grid" role="grid" aria-label="Sudoku Board"></div>
+          </div>
+          <div id="board-toast" class="board-toast hidden"></div>
+        </div>
+
+        <!-- RIGHT: FOCUSED CONTEXT PANEL -->
+        <aside class="focus-panel">
+
+          <!-- PRACTICE PANEL -->
+          <div id="practice-panel" class="panel-stack">
+            <div class="panel-section">
+              <div class="section-head">
+                <span class="section-title" id="session-label">Medium Puzzle</span>
+                <span class="timer-readout" id="game-timer">00:00</span>
+              </div>
+              <div class="diff-pills" id="diff-pills">
+                <button class="diff-pill" data-diff="beginner">Beginner</button>
+                <button class="diff-pill" data-diff="easy">Easy</button>
+                <button class="diff-pill active" data-diff="medium">Medium</button>
+                <button class="diff-pill" data-diff="hard">Hard</button>
+                <button class="diff-pill" data-diff="expert">Expert</button>
+                <button class="diff-pill" data-diff="master">Master</button>
+              </div>
+              <div class="meta-line" id="game-meta">Filled: 28/81 • Hints: 0 • Mistakes: 0</div>
+            </div>
+
+            <!-- Entry Controls -->
+            <div class="panel-section">
+              <div class="tool-row">
+                <button id="rail-pencil" class="tool-btn">Pencil Mode (P)</button>
+                <button id="rail-undo" class="tool-btn">Undo (Z)</button>
+                <button id="btn-recalc-cands" class="tool-btn">Rebuild Notes</button>
+              </div>
+              <div class="numpad-large" id="numpad-mini">
+                <button class="num-btn" data-num="1">1</button>
+                <button class="num-btn" data-num="2">2</button>
+                <button class="num-btn" data-num="3">3</button>
+                <button class="num-btn" data-num="4">4</button>
+                <button class="num-btn" data-num="5">5</button>
+                <button class="num-btn" data-num="6">6</button>
+                <button class="num-btn" data-num="7">7</button>
+                <button class="num-btn" data-num="8">8</button>
+                <button class="num-btn" data-num="9">9</button>
+              </div>
+            </div>
+
+            <!-- Multi-Technique Hint Area -->
+            <div class="panel-section hint-section">
+              <div class="section-head">
+                <span class="section-title">Technique Assistant</span>
+                <span id="live-badge-text" class="status-pill">READY</span>
+              </div>
+
+              <p id="hint-empty-msg" class="hint-placeholder">
+                Stuck? Scan the board to reveal all logical techniques currently available (without spoiling the full solution).
+              </p>
+
+              <div id="multi-hint-panel" class="multi-hint-panel hidden">
+                <div id="hint-tabs" class="hint-tabs"></div>
+                <p id="hint-explanation" class="hint-explanation"></p>
+              </div>
+
+              <div class="cta-row">
+                <button id="btn-primary-cta" class="btn-pink">Reveal Technique (H)</button>
+              </div>
+            </div>
+
+            <div class="utility-footer">
+              <button id="btn-new-puzzle" class="text-btn">New Puzzle</button>
+              <button id="btn-custom-puzzle" class="text-btn">Load Custom Puzzle</button>
+              <button id="rail-reset" class="text-btn">Restart</button>
+            </div>
+          </div>
+
+          <!-- LESSONS & EXERCISES PANEL -->
+          <div id="curriculum-panel" class="panel-stack hidden">
+            <div class="panel-section">
+              <div class="section-head">
+                <span id="lesson-tier-badge" class="tier-chip">Tier 1</span>
+                <div class="lesson-head-actions">
+                  <span id="lesson-progress-badge" class="progress-chip">0/2 Passed</span>
+                  <button id="btn-bookmark" class="tool-btn compact" title="Bookmark">☆</button>
+                </div>
+              </div>
+              <h1 id="lesson-title" class="lesson-heading">Technique Name</h1>
+
+              <div class="step-pills" id="exercise-step-pills"></div>
+            </div>
+
+            <!-- Lesson Reading View -->
+            <div id="lesson-reading-box" class="panel-section lesson-body">
+              <p id="lesson-summary" class="lesson-text"></p>
+              <div class="rule-card">
+                <div class="rule-label">How to Spot It</div>
+                <p id="lesson-spot"></p>
+              </div>
+              <div class="rule-card">
+                <div class="rule-label">Exact Rule</div>
+                <p id="lesson-rule"></p>
+              </div>
+              <div class="rule-card trap">
+                <div class="rule-label">Common Mistake</div>
+                <p id="lesson-trap"></p>
+              </div>
+              <div class="rule-card example">
+                <div class="rule-label">Example Breakdown</div>
+                <p id="lesson-example-text"></p>
+              </div>
+            </div>
+
+            <!-- Exercise Action View -->
+            <div id="exercise-action-box" class="panel-section lesson-body hidden">
+              <p id="exercise-prompt" class="lesson-text strong"></p>
+              <p id="exercise-hint-text" class="hint-explanation hidden"></p>
+              <div class="tool-row">
+                <button id="btn-show-ex-hint" class="tool-btn">Show Pattern Hint</button>
+                <button id="btn-clear-marks" class="tool-btn">Clear Marks</button>
+              </div>
+              <div id="exercise-numpad-wrap" class="hidden">
+                <div class="numpad-large" id="exercise-numpad">
+                  <button class="num-btn ex-num-btn" data-num="1">1</button>
+                  <button class="num-btn ex-num-btn" data-num="2">2</button>
+                  <button class="num-btn ex-num-btn" data-num="3">3</button>
+                  <button class="num-btn ex-num-btn" data-num="4">4</button>
+                  <button class="num-btn ex-num-btn" data-num="5">5</button>
+                  <button class="num-btn ex-num-btn" data-num="6">6</button>
+                  <button class="num-btn ex-num-btn" data-num="7">7</button>
+                  <button class="num-btn ex-num-btn" data-num="8">8</button>
+                  <button class="num-btn ex-num-btn" data-num="9">9</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="cta-row split">
+              <button id="btn-prev-lesson" class="btn-secondary">← Prev</button>
+              <button id="btn-curriculum-cta" class="btn-pink">Start Exercises</button>
+              <button id="btn-next-lesson" class="btn-secondary">Next →</button>
+            </div>
+          </div>
+
+        </aside>
+      </section>
+    </main>
+  </div>
+
+  <!-- Custom Puzzle Modal -->
+  <div id="custom-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3>Load Custom Sudoku</h3>
+      <p>Paste 81 digits (use <code>0</code> or <code>.</code> for empty cells).</p>
+      <textarea id="custom-puzzle-input" rows="3" placeholder="003020600900305001001806400008102900700000008006708200002609500800203009005010300"></textarea>
+      <div id="custom-modal-err" class="modal-err hidden"></div>
+      <div class="modal-actions">
+        <button id="btn-cancel-custom" class="btn-secondary">Cancel</button>
+        <button id="btn-load-custom" class="btn-pink">Load &amp; Verify</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
