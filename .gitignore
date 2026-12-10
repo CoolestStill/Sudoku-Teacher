@@ -27,6 +27,7 @@ Thumbs.db
 
 # Node / Wrangler
 node_modules/
+package-lock.json
 .wrangler/
 .dev.vars*
 !.dev.vars.example

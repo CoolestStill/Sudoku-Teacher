@@ -18,7 +18,6 @@ alter table public.sudoku_puzzles enable row level security;
 
 grant select on table public.sudoku_puzzles to anon, authenticated;
 
-drop policy if exists "Public read sudoku_puzzles" on public.sudoku_puzzles;
 create policy "Public read sudoku_puzzles"
     on public.sudoku_puzzles
     for select
