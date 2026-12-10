@@ -1,5 +1,16 @@
-/* Sudoku Mastery — Minimalist Full-Page Controller */
+/* Sudoku Mastery — Static Client-Side App (Cloudflare + Supabase + localStorage) */
 (() => {
+  const {
+    Board,
+    findAllHints,
+    countSolutions,
+    solveBacktrack,
+    validateExercise,
+  } = window.SudokuEngine;
+
+  const CFG = window.SUDOKU_CONFIG || {};
+  const STORAGE_KEY = "sudoku_mastery_local_v1";
+
   const TIER_NAMES = {
     1: "Tier 1 • Fundamentals",
     2: "Tier 2 • Intersections & Subsets",
@@ -8,13 +19,55 @@
     5: "Tier 5 • Chains & Coloring",
   };
 
+  function loadLocalStore() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return {
+          autoNotes: parsed.autoNotes !== undefined ? Boolean(parsed.autoNotes) : true,
+          lessonsRead: parsed.lessonsRead || {},
+          exercisesPassed: parsed.exercisesPassed || {},
+          bookmarks: parsed.bookmarks || {},
+          solveLogs: parsed.solveLogs || [],
+          recentPuzzles: parsed.recentPuzzles || [],
+        };
+      }
+    } catch (_) {
+      // Ignore corrupted localStorage
+    }
+    return {
+      autoNotes: true,
+      lessonsRead: {},
+      exercisesPassed: {},
+      bookmarks: {},
+      solveLogs: [],
+      recentPuzzles: [],
+    };
+  }
+
+  function saveLocalStore() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+    } catch (_) {
+      // Ignore quota errors
+    }
+  }
+
+  const store = loadLocalStore();
+
   const state = {
-    mode: "practice", // "practice" | "lessons" | "exercises"
+    mode: "practice",
     overviewOpen: false,
     difficulty: "medium",
-    autoNotes: true,
+    autoNotes: store.autoNotes,
     pencilMode: false,
     selectedCell: 40,
+
+    lessons: [],
+    lessonById: {},
+    fallbackBank: null,
+    puzzleCacheByDiff: {},
 
     practice: {
       puzzle: "",
@@ -30,11 +83,9 @@
       timerId: null,
     },
 
-    lessonsList: [],
     currentLessonId: "full_house",
     currentLesson: null,
     activeExerciseIdx: 1,
-    passedByLesson: {},
     exBoard: null,
     exUserPlacements: {},
     exUserElims: {},
@@ -81,24 +132,79 @@
     return ra === rb || ca === cb || cellBox(a) === cellBox(b);
   }
 
-  async function api(url, method = "GET", body = null) {
-    const opts = { method, headers: { "Content-Type": "application/json" } };
-    if (body !== null) opts.body = JSON.stringify(body);
-    const res = await fetch(url, opts);
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "Request failed");
-    return data;
-  }
-
-  async function loadDashboard() {
-    const data = await api("/api/dashboard");
-    const prof = data.profile;
-    const sum = data.summary;
-    state.autoNotes = Boolean(prof.auto_candidates);
+  // ---------- Stats & LocalStorage ----------
+  function refreshStatsUI() {
     $("btn-auto-notes").classList.toggle("active", state.autoNotes);
     $("btn-auto-notes").textContent = `Auto Notes: ${state.autoNotes ? "ON" : "OFF"}`;
+
+    const totalLessons = state.lessons.length || 26;
+    const readCount = state.lessons.filter((l) => store.lessonsRead[l.id]).length;
+    let totalEx = 0;
+    let passedEx = 0;
+    state.lessons.forEach((l) => {
+      totalEx += (l.exercises || []).length;
+      passedEx += (store.exercisesPassed[l.id] || []).length;
+    });
+
     $("overview-stats-line").textContent =
-      `${prof.puzzles_solved} puzzles solved • ${sum.read_lessons}/${sum.total_lessons} lessons read • ${sum.passed_exercises}/${sum.total_exercises} exercises passed`;
+      `${store.solveLogs.length} puzzles solved • ${readCount}/${totalLessons} lessons read • ${passedEx}/${totalEx} exercises passed`;
+  }
+
+  // ---------- Puzzle Fetching (Supabase + Fallback) ----------
+  async function fetchPuzzlesFromSupabase(difficulty) {
+    if (!CFG.supabaseUrl || !CFG.supabasePublishableKey) return [];
+    const table = CFG.puzzlesTable || "sudoku_puzzles";
+    const url =
+      `${CFG.supabaseUrl.replace(/\/$/, "")}/rest/v1/${table}` +
+      `?difficulty=eq.${encodeURIComponent(difficulty)}` +
+      `&select=puzzle,solution,difficulty,max_tier,clues&limit=60`;
+    try {
+      const resp = await fetch(url, {
+        headers: {
+          apikey: CFG.supabasePublishableKey,
+          Authorization: `Bearer ${CFG.supabasePublishableKey}`,
+        },
+      });
+      if (!resp.ok) return [];
+      const rows = await resp.json();
+      return Array.isArray(rows) ? rows : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  async function ensureFallbackBank() {
+    if (state.fallbackBank) return state.fallbackBank;
+    const resp = await fetch("data/puzzles_fallback.json");
+    state.fallbackBank = await resp.json();
+    return state.fallbackBank;
+  }
+
+  async function pickPuzzleForDifficulty(difficulty) {
+    if (!state.puzzleCacheByDiff[difficulty]) {
+      const remote = await fetchPuzzlesFromSupabase(difficulty);
+      if (remote.length > 0) {
+        state.puzzleCacheByDiff[difficulty] = { source: "supabase", rows: remote };
+      } else {
+        const fb = await ensureFallbackBank();
+        state.puzzleCacheByDiff[difficulty] = {
+          source: "fallback",
+          rows: fb[difficulty] || [],
+        };
+      }
+    }
+    const bucket = state.puzzleCacheByDiff[difficulty];
+    const rows = bucket.rows || [];
+    if (!rows.length) {
+      const fb = await ensureFallbackBank();
+      const alt = fb[difficulty] || fb.medium || [];
+      return alt[Math.floor(Math.random() * alt.length)];
+    }
+
+    const recentSet = new Set(store.recentPuzzles.slice(-30));
+    const fresh = rows.filter((r) => !recentSet.has(r.puzzle));
+    const pool = fresh.length ? fresh : rows;
+    return pool[Math.floor(Math.random() * pool.length)];
   }
 
   // ---------- Grid Rendering ----------
@@ -240,14 +346,34 @@
       btn.classList.toggle("active", btn.dataset.diff === difficulty);
     });
 
-    const payload = customPuzzle ? { custom_puzzle: customPuzzle } : { difficulty };
-    const data = await api("/api/practice/new", "POST", payload);
+    let entry;
+    if (customPuzzle) {
+      const b = Board.fromString(customPuzzle);
+      if (countSolutions(b.grid, 2) !== 1) {
+        throw new Error("Custom puzzle does not have a unique solution.");
+      }
+      const sol = solveBacktrack(b.grid);
+      entry = {
+        puzzle: b.toString(),
+        solution: sol.join(""),
+        difficulty: "custom",
+        clues: b.grid.filter((x) => x !== 0).length,
+      };
+    } else {
+      entry = await pickPuzzleForDifficulty(difficulty);
+    }
+
+    const boardObj = Board.fromString(entry.puzzle);
+    const boardState = boardObj.toState();
+    if (!state.autoNotes) {
+      boardState.candidates = Array.from({ length: 81 }, () => []);
+    }
 
     clearInterval(state.practice.timerId);
     state.practice = {
-      puzzle: data.puzzle,
-      solution: data.solution,
-      board: data.state,
+      puzzle: entry.puzzle,
+      solution: entry.solution,
+      board: boardState,
       history: [],
       hints: [],
       activeHintIdx: 0,
@@ -263,13 +389,9 @@
       }, 1000),
     };
 
-    if (!state.autoNotes) {
-      state.practice.board.candidates = Array.from({ length: 81 }, () => []);
-    }
-
     updatePracticeUI();
     renderBoard();
-    showToast(`Started ${data.difficulty.toUpperCase()} puzzle (${data.clues} clues)`);
+    showToast(`Started ${String(entry.difficulty).toUpperCase()} puzzle (${entry.clues} clues)`);
   }
 
   function updatePracticeUI() {
@@ -314,54 +436,89 @@
     $("hint-explanation").textContent = active ? active.explanation : "";
   }
 
-  async function requestPracticeHints() {
+  function requestPracticeHints() {
     if (state.mode !== "practice" || !state.practice.board) return;
-    const data = await api("/api/practice/hints", "POST", {
-      state: state.practice.board,
-      solution: state.practice.solution,
-    });
-    if (data.warning) showToast(data.warning, 3500);
-    state.practice.hints = data.hints || [];
-    state.practice.activeHintIdx = 0;
-    if (state.practice.hints.length === 0 && !data.warning) {
+    const p = state.practice;
+    const board = Board.fromState(p.board);
+
+    if (p.solution && p.solution.length === 81) {
+      for (let i = 0; i < 81; i++) {
+        if (board.grid[i] !== 0 && board.grid[i] !== Number(p.solution[i])) {
+          showToast(`Incorrect digit at R${Math.floor(i / 9) + 1}C${(i % 9) + 1}. Fix or undo it first.`, 3500);
+          p.hints = [];
+          updatePracticeUI();
+          renderBoard();
+          return;
+        }
+      }
+      let missingTrue = false;
+      for (let i = 0; i < 81; i++) {
+        if (board.grid[i] === 0 && !board.candidates[i].has(Number(p.solution[i]))) {
+          missingTrue = true;
+          break;
+        }
+      }
+      if (missingTrue) {
+        const cleanBoard = new Board(board.grid, null, board.givens);
+        p.hints = findAllHints(cleanBoard, { maxTier: 5, maxPerTechnique: 2, maxTotal: 12 });
+        p.activeHintIdx = 0;
+        showToast("Some true pencil marks were missing; hints evaluated against legal candidates.", 3500);
+        updatePracticeUI();
+        renderBoard();
+        return;
+      }
+    }
+
+    if (board.hasConflicts()) {
+      showToast("Board has conflicts or empty candidate cells. Undo or Rebuild Notes.", 3200);
+      return;
+    }
+
+    p.hints = findAllHints(board, { maxTier: 5, maxPerTechnique: 2, maxTotal: 12 });
+    p.activeHintIdx = 0;
+    if (!p.hints.length) {
       showToast("No logical techniques found — try Rebuild Notes.");
     }
     updatePracticeUI();
     renderBoard();
   }
 
-  async function applyActiveHint() {
+  function applyActiveHint() {
     const p = state.practice;
     const hint = p.hints[p.activeHintIdx];
     if (!hint) return;
     p.history.push(cloneBoardState(p.board));
-    const res = await api("/api/practice/apply-hint", "POST", {
-      state: p.board,
-      hint,
-    });
-    p.board = res.state;
+    const board = Board.fromState(p.board);
+    board.applyHint(hint);
+    p.board = board.toState();
     p.hintsUsed += 1;
     p.hints = [];
     p.activeHintIdx = 0;
     updatePracticeUI();
     renderBoard();
-    if (res.solved) {
-      await finishPracticePuzzle();
+    if (board.isSolved()) {
+      finishPracticePuzzle();
     }
   }
 
-  async function finishPracticePuzzle() {
+  function finishPracticePuzzle() {
     const p = state.practice;
     if (p.completed) return;
     p.completed = true;
     clearInterval(p.timerId);
-    await api("/api/practice/complete", "POST", {
+
+    store.solveLogs.push({
       difficulty: state.difficulty,
-      seconds_taken: p.seconds,
-      hints_used: p.hintsUsed,
+      seconds: p.seconds,
+      hintsUsed: p.hintsUsed,
       mistakes: p.mistakes,
+      solvedAt: new Date().toISOString(),
     });
-    await loadDashboard();
+    if (p.puzzle) {
+      store.recentPuzzles = [...store.recentPuzzles.slice(-49), p.puzzle];
+    }
+    saveLocalStore();
+    refreshStatsUI();
     updatePracticeUI();
     showToast(`Puzzle Solved in ${formatTime(p.seconds)}!`, 4000);
   }
@@ -442,12 +599,6 @@
   }
 
   // ---------- Lessons & Exercises Mode ----------
-  async function loadLessonsIndex() {
-    const data = await api("/api/lessons");
-    state.lessonsList = data.lessons;
-    renderOverview();
-  }
-
   function renderOverview() {
     const wrap = $("overview-tiers");
     wrap.innerHTML = "";
@@ -455,14 +606,16 @@
       const col = document.createElement("div");
       col.className = "overview-tier-col";
       col.innerHTML = `<div class="overview-tier-title">${TIER_NAMES[t]}</div>`;
-      state.lessonsList
+      state.lessons
         .filter((l) => l.tier === t)
         .forEach((l) => {
+          const passed = (store.exercisesPassed[l.id] || []).length;
+          const total = (l.exercises || []).length;
           const btn = document.createElement("button");
           btn.className = "overview-tech-btn";
           btn.innerHTML = `
             <span>${l.name}</span>
-            <span class="overview-badge">${l.exercises_passed}/${l.exercises_count}</span>
+            <span class="overview-badge">${passed}/${total}</span>
           `;
           btn.addEventListener("click", () => {
             toggleOverview(false);
@@ -474,18 +627,23 @@
     }
   }
 
-  async function openLesson(techniqueId, targetMode = "lessons") {
-    const data = await api(`/api/lessons/${techniqueId}`);
+  function openLesson(techniqueId, targetMode = "lessons") {
+    const l = state.lessonById[techniqueId];
+    if (!l) return;
+
+    store.lessonsRead[techniqueId] = true;
+    saveLocalStore();
+
     state.currentLessonId = techniqueId;
-    state.currentLesson = data.lesson;
+    state.currentLesson = l;
     state.activeExerciseIdx = 1;
     state.exHintStep = null;
     state.exUserElims = {};
     state.exUserPlacements = {};
 
-    const l = data.lesson;
+    const passedCount = (store.exercisesPassed[techniqueId] || []).length;
     $("lesson-tier-badge").textContent = `Tier ${l.tier} • ${l.tier_label}`;
-    $("lesson-progress-badge").textContent = `${l.progress.exercises_passed}/${l.exercises.length} Passed`;
+    $("lesson-progress-badge").textContent = `${passedCount}/${(l.exercises || []).length} Passed`;
     $("lesson-title").textContent = l.name;
     $("lesson-summary").textContent = l.summary;
     $("lesson-spot").textContent = l.how_to_spot;
@@ -493,7 +651,7 @@
     $("lesson-trap").textContent = l.common_trap;
     $("lesson-example-text").textContent = l.example ? l.example.step.explanation : l.summary;
 
-    const bm = Boolean(l.progress.bookmarked);
+    const bm = Boolean(store.bookmarks[techniqueId]);
     $("btn-bookmark").classList.toggle("active", bm);
     $("btn-bookmark").textContent = bm ? "★" : "☆";
 
@@ -501,20 +659,18 @@
       loadExerciseIntoBoard(1);
     }
     setMode(targetMode);
-    await loadDashboard();
-    await loadLessonsIndex();
+    refreshStatsUI();
+    renderOverview();
   }
 
   function getCurrentExercise() {
     if (!state.currentLesson) return null;
-    const exs = state.currentLesson.exercises || [];
-    return exs[state.activeExerciseIdx - 1] || null;
+    return (state.currentLesson.exercises || [])[state.activeExerciseIdx - 1] || null;
   }
 
   function loadExerciseIntoBoard(exIdx) {
     if (!state.currentLesson) return;
-    const exs = state.currentLesson.exercises || [];
-    const ex = exs[exIdx - 1];
+    const ex = (state.currentLesson.exercises || [])[exIdx - 1];
     if (!ex) return;
     state.activeExerciseIdx = exIdx;
     state.exBoard = cloneBoardState(ex.state);
@@ -541,9 +697,9 @@
     renderBoard();
   }
 
-  async function checkCurrentExercise() {
+  function checkCurrentExercise() {
     const ex = getCurrentExercise();
-    if (!ex) return;
+    if (!ex || !state.currentLesson) return;
     const placements = Object.entries(state.exUserPlacements).map(([c, d]) => ({
       cell: Number(c),
       digit: Number(d),
@@ -552,26 +708,27 @@
       .map(([c, set]) => ({ cell: Number(c), digits: [...set] }))
       .filter((e) => e.digits.length > 0);
 
-    const passedSet = [...(state.passedByLesson[state.currentLessonId] || new Set())];
-    const res = await api("/api/exercises/check", "POST", {
-      technique_id: state.currentLessonId,
-      exercise_index: state.activeExerciseIdx,
+    const res = validateExercise(
+      state.currentLesson,
+      state.activeExerciseIdx,
       placements,
-      eliminations,
-      passed_indices: passedSet,
-    });
+      eliminations
+    );
 
     if (res.correct) {
-      if (!state.passedByLesson[state.currentLessonId]) {
-        state.passedByLesson[state.currentLessonId] = new Set();
-      }
-      state.passedByLesson[state.currentLessonId].add(state.activeExerciseIdx);
+      const prev = new Set(store.exercisesPassed[state.currentLessonId] || []);
+      prev.add(state.activeExerciseIdx);
+      store.exercisesPassed[state.currentLessonId] = Array.from(prev);
+      saveLocalStore();
+
       state.exHintStep = res.step;
       $("exercise-hint-text").textContent = res.message;
       $("exercise-hint-text").classList.remove("hidden");
+      $("lesson-progress-badge").textContent =
+        `${prev.length}/${(state.currentLesson.exercises || []).length} Passed`;
       showToast("Correct! Well spotted.", 3000);
-      await loadDashboard();
-      await loadLessonsIndex();
+      refreshStatsUI();
+      renderOverview();
       updateCurriculumUI();
       renderBoard();
     } else {
@@ -579,14 +736,11 @@
     }
   }
 
-  async function showExercisePatternHint() {
-    if (state.mode !== "exercises") return;
-    const data = await api("/api/exercises/hint", "POST", {
-      technique_id: state.currentLessonId,
-      exercise_index: state.activeExerciseIdx,
-    });
-    state.exHintStep = data.step;
-    $("exercise-hint-text").textContent = data.step.explanation;
+  function showExercisePatternHint() {
+    const ex = getCurrentExercise();
+    if (!ex || !ex.reference_step) return;
+    state.exHintStep = ex.reference_step;
+    $("exercise-hint-text").textContent = ex.reference_step.explanation;
     $("exercise-hint-text").classList.remove("hidden");
     renderBoard();
   }
@@ -597,7 +751,7 @@
 
     const stepPills = $("exercise-step-pills");
     stepPills.innerHTML = "";
-    const passedSet = state.passedByLesson[l.id] || new Set();
+    const passedSet = new Set(store.exercisesPassed[l.id] || []);
 
     const exBtn = document.createElement("button");
     exBtn.className = `step-pill${state.mode === "lessons" ? " active" : ""}`;
@@ -667,10 +821,10 @@
   }
 
   function stepLesson(delta) {
-    if (!state.lessonsList.length) return;
-    const idx = state.lessonsList.findIndex((l) => l.id === state.currentLessonId);
-    const nextIdx = (idx + delta + state.lessonsList.length) % state.lessonsList.length;
-    openLesson(state.lessonsList[nextIdx].id, state.mode === "practice" ? "lessons" : state.mode);
+    if (!state.lessons.length) return;
+    const idx = state.lessons.findIndex((l) => l.id === state.currentLessonId);
+    const nextIdx = (idx + delta + state.lessons.length) % state.lessons.length;
+    openLesson(state.lessons[nextIdx].id, state.mode === "practice" ? "lessons" : state.mode);
   }
 
   function handleDigitInput(digit) {
@@ -711,23 +865,25 @@
       showToast("Rebuilt all legal pencil marks.");
     });
 
-    $("btn-auto-notes").addEventListener("click", async () => {
+    $("btn-auto-notes").addEventListener("click", () => {
       state.autoNotes = !state.autoNotes;
-      $("btn-auto-notes").classList.toggle("active", state.autoNotes);
-      $("btn-auto-notes").textContent = `Auto Notes: ${state.autoNotes ? "ON" : "OFF"}`;
-      await api("/api/profile", "POST", { auto_candidates: state.autoNotes });
+      store.autoNotes = state.autoNotes;
+      saveLocalStore();
+      refreshStatsUI();
       if (state.mode === "practice" && state.autoNotes) {
         rebuildNotesIfAuto();
         renderBoard();
       }
     });
 
-    $("btn-bookmark").addEventListener("click", async () => {
+    $("btn-bookmark").addEventListener("click", () => {
       if (!state.currentLessonId) return;
-      const res = await api(`/api/lessons/${state.currentLessonId}/bookmark`, "POST");
-      $("btn-bookmark").classList.toggle("active", res.bookmarked);
-      $("btn-bookmark").textContent = res.bookmarked ? "★" : "☆";
-      showToast(res.bookmarked ? "Bookmarked lesson!" : "Removed bookmark.");
+      const next = !store.bookmarks[state.currentLessonId];
+      store.bookmarks[state.currentLessonId] = next;
+      saveLocalStore();
+      $("btn-bookmark").classList.toggle("active", next);
+      $("btn-bookmark").textContent = next ? "★" : "☆";
+      showToast(next ? "Bookmarked lesson!" : "Removed bookmark.");
     });
 
     $("rail-pencil").addEventListener("click", () => {
@@ -788,18 +944,20 @@
 
     const searchInput = $("tech-search-input");
     const dropdown = $("search-results-dropdown");
-    searchInput.addEventListener("input", async () => {
-      const q = searchInput.value.trim();
+    searchInput.addEventListener("input", () => {
+      const q = searchInput.value.trim().toLowerCase();
       if (!q) {
         dropdown.classList.add("hidden");
         return;
       }
-      const data = await api(`/api/techniques/search?q=${encodeURIComponent(q)}`);
+      const matches = state.lessons.filter((l) =>
+        `${l.name} ${l.tier_label} ${l.summary}`.toLowerCase().includes(q)
+      );
       dropdown.innerHTML = "";
-      if (!data.results.length) {
+      if (!matches.length) {
         dropdown.innerHTML = `<div class="search-item">No matching technique</div>`;
       } else {
-        data.results.slice(0, 8).forEach((item) => {
+        matches.slice(0, 8).forEach((item) => {
           const b = document.createElement("button");
           b.className = "search-item";
           b.innerHTML = `<span>${item.name}</span><span class="search-tier">T${item.tier}</span>`;
@@ -854,8 +1012,14 @@
   async function init() {
     buildGridDOM();
     bindEvents();
-    await loadDashboard();
-    await loadLessonsIndex();
+
+    const resp = await fetch("data/lessons.json");
+    const data = await resp.json();
+    state.lessons = data.lessons || [];
+    state.lessonById = Object.fromEntries(state.lessons.map((l) => [l.id, l]));
+
+    refreshStatsUI();
+    renderOverview();
     await startPractice("medium");
   }
 

@@ -12,13 +12,21 @@ storage/*.db
 storage/*.sqlite
 storage/*.sqlite3
 
-# Environment variables & secrets
+# Environment variables & personal deployment config
 .env
 .env.*
 !.env.example
+wrangler.jsonc
+public/js/config.js
 
 # OS / Editor artifacts
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
+
+# Node / Wrangler
+node_modules/
+.wrangler/
+.dev.vars*
+!.dev.vars.example

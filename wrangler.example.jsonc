@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sudoku-mastery",
+  "main": "src/worker.mjs",
+  "compatibility_date": "2026-12-06",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": true
+  },
+  "routes": [
+    {
+      "pattern": "example.com/sudoku*",
+      "zone_name": "example.com"
+    }
+  ]
+}
