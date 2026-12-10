@@ -182,16 +182,23 @@
 
   async function pickPuzzleForDifficulty(difficulty) {
     if (!state.puzzleCacheByDiff[difficulty]) {
-      const remote = await fetchPuzzlesFromSupabase(difficulty);
-      if (remote.length > 0) {
-        state.puzzleCacheByDiff[difficulty] = { source: "supabase", rows: remote };
-      } else {
-        const fb = await ensureFallbackBank();
-        state.puzzleCacheByDiff[difficulty] = {
-          source: "fallback",
-          rows: fb[difficulty] || [],
-        };
+      const [remote, fb] = await Promise.all([
+        fetchPuzzlesFromSupabase(difficulty),
+        ensureFallbackBank().catch(() => ({})),
+      ]);
+      const localRows = (fb && fb[difficulty]) || [];
+      const seen = new Set();
+      const merged = [];
+      for (const r of [...remote, ...localRows]) {
+        if (r && r.puzzle && !seen.has(r.puzzle)) {
+          seen.add(r.puzzle);
+          merged.push(r);
+        }
       }
+      state.puzzleCacheByDiff[difficulty] = {
+        source: remote.length > 0 ? "supabase+local" : "local",
+        rows: merged,
+      };
     }
     const bucket = state.puzzleCacheByDiff[difficulty];
     const rows = bucket.rows || [];

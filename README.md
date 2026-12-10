@@ -1,10 +1,10 @@
 # Sudoku Mastery — Technique Teacher & Practice Trainer
 
-A static web application for learning and practicing **26 Sudoku techniques across 5 tiers**—from *Full House* and *Hidden Singles* to *X-Wing*, *Wings*, *Unique Rectangles*, *Simple Coloring*, and *Alternating Inference Chains (AIC)*.
+A pure client-side static web application for learning and practicing **26 Sudoku techniques across 5 tiers**—from *Full House* and *Hidden Singles* to *X-Wing*, *Wings*, *Unique Rectangles*, *Simple Coloring*, and *Alternating Inference Chains (AIC)*.
 
-- **Frontend (`public/`):** Pure HTML/CSS/JS running all 26 technique detectors, multi-hint scanning, and exercise validation directly in the browser.
-- **Puzzle Bank:** Reads from a Supabase `sudoku_puzzles` table when configured (`public/js/config.js`), or falls back automatically to `public/data/puzzles_fallback.json`.
-- **Progress (`localStorage`):** No login required—lesson progress, bookmarks, auto-notes, and solve logs stay in the browser.
+- **100% Browser Engine (`public/js/engine.js`):** Multi-technique hint discovery, candidate highlights, exercise validation, and custom puzzle checking run locally in JavaScript with no backend server.
+- **133 Verified Puzzles + Optional Supabase:** Ships with 133 logically graded puzzles (`public/data/puzzles_fallback.json`) across 6 difficulties (`Beginner`–`Master`), and optionally merges in additional puzzles from a Supabase `sudoku_puzzles` table (`public/js/config.js`).
+- **Local Progress (`localStorage`):** No login required—lesson progress, bookmarks, auto-notes, and solve logs stay in your browser.
 
 ---
 
@@ -12,63 +12,48 @@ A static web application for learning and practicing **26 Sudoku techniques acro
 
 ```text
 sudoku-teacher/
-├── public/                      # Static website (HTML, CSS, JS, JSON data)
+├── public/
 │   ├── index.html
 │   ├── css/style.css
 │   ├── js/
-│   │   ├── app.js               # UI & localStorage persistence
-│   │   ├── engine.js            # 26-technique JS solver & hint engine
+│   │   ├── app.js               # UI, puzzle loader & localStorage persistence
+│   │   ├── engine.js            # 26-technique solver, multi-hint finder & validator
 │   │   └── config.example.js    # Copy to config.js for Supabase (optional)
 │   └── data/
 │       ├── lessons.json         # 26 lessons + verified exercises
-│       └── puzzles_fallback.json# Built-in verified puzzles
+│       └── puzzles_fallback.json# 133 verified puzzles (Beginner to Master)
 ├── src/
-│   └── worker.mjs               # Cloudflare Worker for /sudoku subpath
-├── engine/                      # Python puzzle generator & logical grader (PC-only)
-├── tools/
-│   └── generate_puzzles.py      # Generate & upload verified puzzles to Supabase
+│   └── worker.mjs               # Cloudflare Worker for /sudoku subpath routing
 ├── supabase/
-│   └── schema.sql               # Postgres table & RLS policy
+│   └── schema.sql               # Optional Postgres table & RLS policy
 ├── tests/
-│   ├── test_js_engine.mjs       # JS engine + all 26 lessons/exercises
-│   ├── test_worker.mjs          # Cloudflare Worker /sudoku routing
-│   └── test_python_generator.py # Python generator & grader
+│   ├── test_js_engine.mjs       # Verifies all 26 lessons, exercises & 133 puzzles
+│   └── test_worker.mjs          # Verifies /sudoku subpath routing
 ├── wrangler.example.jsonc       # Copy to wrangler.jsonc for Cloudflare deploy
 └── run_sudoku_teacher.bat       # Windows local launcher
 ```
 
 ---
 
-## Run Locally
-
-Double-click `run_sudoku_teacher.bat` or run:
+## Run Locally & Test
 
 ```cmd
 python -m http.server 5000 --bind 127.0.0.1 --directory public
 ```
 
-Open `http://127.0.0.1:5000`.
-
----
-
-## Run Tests
-
+Run automated tests with Node.js:
 ```cmd
 node tests\test_js_engine.mjs
 node tests\test_worker.mjs
-.\venv\Scripts\python.exe -m pytest -v
 ```
 
 ---
 
-## Optional: Deploy to Cloudflare + Supabase
+## Deploy to Cloudflare Workers
 
-1. **Supabase:** Run `supabase/schema.sql` in your SQL Editor, copy `public/js/config.example.js` to `public/js/config.js`, and add your URL + publishable key.
-   To generate & upload more puzzles from your PC, copy `.env.example` to `.env` with your `SUPABASE_SERVICE_ROLE_KEY` and run:
-   ```cmd
-   .\venv\Scripts\python.exe tools\generate_puzzles.py --difficulty expert --count 10 --upload
-   ```
-2. **Cloudflare Workers:** Copy `wrangler.example.jsonc` to `wrangler.jsonc`, set your route/domain, and run:
+1. Copy `wrangler.example.jsonc` to `wrangler.jsonc` and set your domain/route (or remove `routes` to deploy to `workers.dev`).
+2. *(Optional)* Run `supabase/schema.sql` in Supabase and copy `public/js/config.example.js` to `public/js/config.js`.
+3. Deploy:
    ```cmd
    npm install
    npx wrangler login
